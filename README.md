@@ -39,8 +39,9 @@ Demo mode (free PDF) runs only on `localhost` / `127.0.0.1` while `paymentUrl` i
 | `verifyEndpoint` | `/api/verify` – leave as is. |
 | `price` | `9.99` – shown on the page; must equal `EXPECTED_AMOUNT` / 100. |
 | `seller` | `name`, `address`, `email` for the Regulamin and Polityka prywatności (required by Polish consumer law). |
-| `adContactEmail`, `adContactPhone` | Contact shown in the partner box for businesses that want to advertise. |
-| `partners` | Real, paid local ads only. Empty = neutral "Miejsce dla partnera – kontakt" box. |
+| `partners` | Real, paid local ads only, shown below the claim wizard. Empty = no partner box (the static "Twoja reklama tutaj" box links to `/kontakt.html`). |
+
+Affiliate links: `public/assets/affiliate.js` (max 2, `https://` only, empty `url` = not shown, loan/credit links are rejected). The owner's phone number is only on `public/kontakt.html`.
 
 ## Custom domain
 

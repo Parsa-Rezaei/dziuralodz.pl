@@ -53,12 +53,15 @@
     paymentUrl: httpsUrl(RAW.paymentUrl),
     verifyEndpoint: /^\/[A-Za-z0-9/_-]{1,100}$/.test(RAW.verifyEndpoint || '') ? RAW.verifyEndpoint : '',
     seller: Object.freeze({ name: str(SELLER.name), address: str(SELLER.address), email: str(SELLER.email) }),
-    adContactEmail: str(RAW.adContactEmail),
-    adContactPhone: str(RAW.adContactPhone),
     partners: Array.isArray(RAW.partners) ? RAW.partners.filter(p => p && typeof p === 'object' && typeof p.name === 'string' && p.name.trim()) : []
   });
+  // Linki partnerskie (public/assets/affiliate.js): tylko https, maks. 2, bez pożyczek i kredytów; pusty url = brak boksu.
+  const NO_CREDIT_RE = /po[zż]ycz|kredyt|chwil[oó]wk|loan|credit/i;
+  const AFFILIATES = (Array.isArray(window.AFFILIATES) ? window.AFFILIATES : [])
+    .filter(a => a && typeof a === 'object' && typeof a.text === 'string' && a.text.trim() && httpsUrl(a.url) && !NO_CREDIT_RE.test(`${a.id} ${a.text} ${a.url}`))
+    .slice(0, 2)
+    .map(a => ({ id: str(a.id), text: a.text.trim(), url: httpsUrl(a.url) }));
   const PRICE = money(CFG.price);
-  const EMAIL_RE = /^[^@\s<>"']+@[^@\s<>"']+\.[^@\s<>"']+$/;
   // Tryb demonstracyjny (PDF bez opłaty) działa WYŁĄCZNIE lokalnie i tylko bez skonfigurowanej płatności.
   const IS_LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
   const DEMO = !CFG.paymentUrl && IS_LOCAL;
@@ -256,8 +259,8 @@
   }
   const box = (tone, html) => {
     const tones = {
-      ok: 'border-emerald-200 bg-emerald-50 text-emerald-900',
-      warn: 'border-amber-300 bg-amber-50 text-amber-950',
+      ok: 'border-teal-200 bg-teal-50 text-teal-950',
+      warn: 'border-amber-200 bg-amber-50 text-amber-950',
       bad: 'border-red-200 bg-red-50 text-red-900',
       info: 'border-sky-200 bg-sky-50 text-sky-950'
     };
@@ -291,31 +294,23 @@
   function renderPartners() {
     const el = $('#partners');
     const partners = CFG.partners;
-    const adLinks = [];
-    if (CFG.adContactPhone) {
-      const digits = CFG.adContactPhone.replace(/[^\d]/g, '');
-      const msg = encodeURIComponent('Dzień dobry, chcę zarezerwować reklamę na stronie DziuraŁódź.');
-      adLinks.push(`<a class="font-bold underline" href="https://wa.me/${digits}?text=${msg}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`, `<a class="font-bold underline" href="sms:+${digits}?body=${msg}">SMS ${esc(CFG.adContactPhone)}</a>`);
+    if (!partners.length) return; // wolne miejsce reklamowe obsługuje statyczny boks „Twoja reklama tutaj” (bez numeru telefonu)
+    let html = '<div class="rounded-2xl border border-stone-200 bg-white p-5"><div class="mb-3 flex items-center justify-between gap-2"><p class="eyebrow">Partner lokalny w Łodzi</p><span class="pill bg-stone-100 text-slate-700">Reklama</span></div><div class="grid gap-3 sm:grid-cols-2">';
+    for (const p of partners) {
+      const phone = typeof p.phone === 'string' ? p.phone : '';
+      const tel = phone ? `<a class="btn-dark mt-3 w-full text-sm" href="tel:${esc(phone.replace(/[^\d+]/g, ''))}">Zadzwoń: ${esc(phone)}</a>` : '';
+      const url = safeUrl(p.url) ? `<a class="tap mt-1 w-full justify-center text-sm font-medium text-teal-800 underline" href="${esc(safeUrl(p.url))}" rel="sponsored noopener noreferrer" target="_blank">Strona partnera</a>` : '';
+      html += `<div class="rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200"><p class="font-semibold">${esc(p.name)}</p>${typeof p.text === 'string' && p.text ? `<p class="mt-1 text-sm text-slate-700">${esc(p.text)}</p>` : ''}${tel}${url}</div>`;
     }
-    const adMail = EMAIL_RE.test(CFG.adContactEmail) ? CFG.adContactEmail : EMAIL_RE.test(CFG.seller.email) ? CFG.seller.email : '';
-    if (adMail) adLinks.push(`<a class="font-bold underline" href="mailto:${esc(adMail)}?subject=${encodeURIComponent('Reklama na stronie DziuraŁódź')}">e-mail</a>`);
-    let html;
-    if (partners.length) {
-      html = '<div class="rounded-2xl border border-amber-300 bg-amber-50 p-4"><div class="mb-2 flex items-center justify-between gap-2"><p class="text-xs font-bold uppercase tracking-wider text-amber-800">Partner lokalny w Łodzi</p><span class="pill bg-amber-200 text-amber-900">Reklama</span></div><div class="grid gap-3 sm:grid-cols-2">';
-      for (const p of partners) {
-        const phone = typeof p.phone === 'string' ? p.phone : '';
-        const tel = phone ? `<a class="btn-dark mt-2 w-full text-sm" href="tel:${esc(phone.replace(/[^\d+]/g, ''))}">📞 Zadzwoń: ${esc(phone)}</a>` : '';
-        const url = safeUrl(p.url) ? `<a class="mt-1 block text-center text-sm font-semibold text-amber-800 underline" href="${esc(safeUrl(p.url))}" rel="sponsored noopener noreferrer" target="_blank">Strona partnera</a>` : '';
-        html += `<div class="rounded-xl bg-white p-3 shadow-sm"><p class="font-extrabold">${esc(p.name)}</p>${typeof p.text === 'string' && p.text ? `<p class="mt-0.5 text-sm text-slate-600">${esc(p.text)}</p>` : ''}${tel}${url}</div>`;
-      }
-      html += '</div>';
-      if (adLinks.length) html += `<p class="mt-2 text-xs text-amber-900">Chcesz się tu reklamować? ${adLinks.join(' · ')}</p>`;
-      html += '</div>';
-    } else {
-      // Brak skonfigurowanego partnera: neutralna ramka – bez wymyślonych firm.
-      html = `<div class="rounded-2xl border border-dashed border-slate-300 bg-white p-4 text-sm text-slate-600"><p class="font-bold text-slate-800">Miejsce dla partnera – kontakt</p><p class="mt-0.5">Wulkanizacja, warsztat lub pomoc drogowa w Łodzi? To miejsce jest wolne.${adLinks.length ? ` Kontakt: ${adLinks.join(' · ')}` : ''}</p></div>`;
-    }
+    html += '</div></div>';
     el.innerHTML = html;
+    el.classList.remove('hidden');
+  }
+
+  function renderAffiliates() {
+    const el = $('#affiliates');
+    if (!AFFILIATES.length) return;
+    el.innerHTML = AFFILIATES.map(a => `<a class="block rounded-2xl border border-stone-200 bg-white p-5 hover:border-teal-700" href="${esc(a.url)}" target="_blank" rel="sponsored noopener" data-aff="${esc(a.id)}"><span class="text-xs text-slate-600">link partnerski / reklama</span><span class="mt-1 block font-medium text-slate-900">${esc(a.text)} <span aria-hidden="true">→</span></span></a>`).join('');
     el.classList.remove('hidden');
   }
 
@@ -343,17 +338,17 @@
     const saved = cost - acNet;
     el.innerHTML = `
       <div class="grid gap-3 sm:grid-cols-2">
-        <div class="rounded-xl border border-slate-200 p-4">
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Z własnego AC</p>
+        <div class="rounded-xl border border-stone-200 p-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-600">Z własnego AC</p>
           <p class="mt-1 text-sm">Wypłata: <b>${money(acPayout)}</b>${ded ? ` (po udziale własnym ${money(ded)})` : ''}</p>
           <p class="text-sm">Wyższa składka: <b>− ${money(extra)}</b>${yrs ? ` przez ${yrs} ${yrs === 1 ? 'rok' : (yrs < 5 ? 'lata' : 'lat')}` : ''}</p>
-          <p class="mt-2 text-lg font-black ${acNet > 0 ? 'text-slate-900' : 'text-red-600'}">Realnie zostaje: ${money(acNet)}</p>
+          <p class="mt-2 text-lg font-semibold ${acNet > 0 ? 'text-slate-900' : 'text-red-700'}">Realnie zostaje: ${money(acNet)}</p>
         </div>
-        <div class="rounded-xl border-2 border-emerald-400 bg-emerald-50 p-4">
-          <p class="text-xs font-bold uppercase tracking-wider text-emerald-800">Z OC Miasta (ZDiT → ${PZU.name})</p>
+        <div class="rounded-xl border border-teal-200 bg-teal-50 p-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-teal-900">Z OC Miasta (ZDiT → ${PZU.name})</p>
           <p class="mt-1 text-sm">Wypłata do: <b>${money(cost)}</b>, jeśli ubezpieczyciel uzna odpowiedzialność Miasta.</p>
           <p class="text-sm">Wpływ na Twoje zniżki w AC: <b>brak</b> – to nie jest szkoda z Twojej polisy.</p>
-          <p class="mt-2 text-lg font-black text-emerald-800">Różnica na Twoją korzyść: ${money(saved)}</p>
+          <p class="mt-2 text-lg font-semibold text-teal-900">Różnica na Twoją korzyść: ${money(saved)}</p>
         </div>
       </div>
       ${acNet <= 0 ? `<div class="mt-3">${box('bad', '<b>Zgłoszenie z własnego AC się nie opłaca</b> – udział własny i wyższa składka zjadają całą wypłatę.')}</div>` : ''}
@@ -377,14 +372,14 @@
   function renderScore() {
     const items = scoreItems();
     const score = items.reduce((a, [, w, ok]) => a + (ok ? w : 0), 0);
-    const color = score >= 75 ? 'bg-emerald-500' : score >= 45 ? 'bg-amber-500' : 'bg-red-500';
+    const color = score >= 75 ? 'bg-teal-700' : score >= 45 ? 'bg-amber-500' : 'bg-red-600';
     const missing = items.filter(i => !i[2]);
     $('#score-box').innerHTML = `
-      <div class="rounded-xl bg-slate-900 p-4 text-white">
-        <div class="flex items-end justify-between gap-3"><p class="font-bold">Siła Twojej dokumentacji</p><p class="text-3xl font-black">${score}<span class="text-base text-slate-400">/100</span></p></div>
-        <div class="mt-2 h-3 overflow-hidden rounded-full bg-slate-700" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}"><div class="score-bar h-full ${color}"></div></div>
-        ${missing.length ? `<p class="mt-3 text-sm text-slate-300">Możesz wzmocnić zgłoszenie:</p><ul class="mt-1 space-y-0.5 text-sm">${missing.map(([t, w]) => `<li>＋${w} · ${esc(t)}</li>`).join('')}</ul>` : '<p class="mt-3 text-sm text-emerald-300">Masz komplet dowodów.</p>'}
-        <p class="mt-3 text-xs text-slate-400">Wskaźnik orientacyjny: pokazuje kompletność dowodów, a nie prognozę decyzji ubezpieczyciela.</p>
+      <div class="rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
+        <div class="flex items-end justify-between gap-3"><p class="font-medium">Siła Twojej dokumentacji</p><p class="text-3xl font-semibold">${score}<span class="text-base text-slate-600">/100</span></p></div>
+        <div class="mt-2 h-2 overflow-hidden rounded-full bg-stone-200" role="progressbar" aria-label="Siła Twojej dokumentacji" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}"><div class="score-bar h-full ${color}"></div></div>
+        ${missing.length ? `<p class="mt-3 text-sm text-slate-700">Możesz wzmocnić zgłoszenie:</p><ul class="mt-1 space-y-0.5 text-sm">${missing.map(([t, w]) => `<li>＋${w} · ${esc(t)}</li>`).join('')}</ul>` : '<p class="mt-3 text-sm text-teal-800">Masz komplet dowodów.</p>'}
+        <p class="mt-3 text-xs text-slate-600">Wskaźnik orientacyjny: pokazuje kompletność dowodów, a nie prognozę decyzji ubezpieczyciela.</p>
       </div>`;
     $('#score-box .score-bar').style.width = `${score}%`; // przez CSSOM – CSP blokuje atrybuty style w HTML
   }
@@ -419,7 +414,7 @@
         <td class="py-1 pr-2"><select class="inp py-2 text-sm" data-i="${i}" data-f="part" aria-label="Część">${PARTS.map(p => `<option${p === it.part ? ' selected' : ''}>${p}</option>`).join('')}</select></td>
         <td class="py-1 pr-2"><input class="inp py-2 text-sm" data-i="${i}" data-f="desc" value="${esc(it.desc)}" placeholder="np. 17&quot;, przód lewy" aria-label="Opis"></td>
         <td class="py-1 pr-2"><input class="inp py-2 text-sm" type="number" inputmode="decimal" min="0" step="0.01" data-i="${i}" data-f="amount" value="${esc(it.amount)}" aria-label="Kwota w zł"></td>
-        <td class="py-1"><button type="button" class="rounded-lg px-2 py-2 text-lg text-slate-400 hover:text-red-600" data-del="${i}" aria-label="Usuń pozycję">×</button></td>
+        <td class="py-1"><button type="button" class="tap justify-center rounded-lg px-3 text-lg text-slate-600 hover:text-red-700" data-del="${i}" aria-label="Usuń pozycję">×</button></td>
       </tr>`).join('');
     if (focusKey) $(`#items-body [data-i="${focusKey[0]}"][data-f="${focusKey[1]}"]`)?.focus();
     $('#items-total').textContent = money(itemsTotal());
@@ -477,8 +472,8 @@
   function renderProgress() {
     $('#wiz-progress').innerHTML = $$('.wiz-step').map(fs => {
       const n = +fs.dataset.step;
-      const cls = n < state.step ? 'bg-amber-500 text-slate-950' : n === state.step ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-500';
-      return `<li><button type="button" data-goto="${n}" class="w-full rounded-lg px-1 py-2 text-[11px] font-bold leading-tight sm:text-xs ${cls}" ${n > state.step ? 'disabled' : ''} aria-current="${n === state.step ? 'step' : 'false'}">${n}. ${fs.dataset.title}</button></li>`;
+      const cls = n < state.step ? 'bg-teal-50 text-teal-900 ring-1 ring-teal-200' : n === state.step ? 'bg-teal-700 text-white' : 'bg-stone-100 text-slate-600';
+      return `<li><button type="button" data-goto="${n}" class="min-h-[44px] w-full rounded-lg px-1 py-2 text-[11px] font-semibold leading-tight sm:text-xs ${cls}" ${n > state.step ? 'disabled' : ''} aria-current="${n === state.step ? 'step' : 'false'}">${n}. ${fs.dataset.title}</button></li>`;
     }).join('');
   }
   function showStep(n, scroll = true) {
@@ -542,10 +537,10 @@
     if (state.road_type === 'internal') warns.push('Zaznaczono drogę wewnętrzną – ZDiT za nią nie odpowiada.');
     if (state.date && limitationDate(state.date) < today()) warns.push('Roszczenie może być przedawnione (ponad 3 lata od zdarzenia).');
     if (has(state.speed) && has(state.limit) && num(state.speed) > num(state.limit)) warns.push('Podana prędkość przekracza dozwoloną – ubezpieczyciel może obniżyć odszkodowanie (art. 362 KC).');
-    const row = (k, v) => `<div class="flex justify-between gap-3 border-b border-slate-100 py-1.5"><dt class="text-slate-500">${k}</dt><dd class="text-right font-semibold">${esc(v) || '—'}</dd></div>`;
+    const row = (k, v) => `<div class="flex justify-between gap-3 border-b border-stone-100 py-1.5"><dt class="text-slate-600">${k}</dt><dd class="text-right font-semibold">${esc(v) || '—'}</dd></div>`;
     $('#summary').innerHTML = `
       ${warns.map(w => box('warn', esc(w))).join('')}
-      <dl class="rounded-xl border border-slate-200 p-4">
+      <dl class="rounded-xl border border-stone-200 p-4">
         ${row('Adresat', `${to.name}, ${to.lines.join(', ')}`)}
         ${addressee() === 'zdit' ? row('Polisa / ubezpieczyciel', ins ? ins.text : '') : ''}
         ${row('Poszkodowany', state.owner_name)}
@@ -556,9 +551,9 @@
         ${row('Świadek', state.witness ? state.w_name : 'brak')}
         ${row('Policja / Straż Miejska', state.police ? 'tak' : 'nie')}
         ${row('Zdjęcia', `${[1, 2, 3].filter(n => photos[n]).length} z 3`)}
-        <div class="flex justify-between gap-3 pt-2"><dt class="font-bold">Kwota roszczenia</dt><dd class="text-lg font-black">${money(itemsTotal())}</dd></div>
+        <div class="flex justify-between gap-3 pt-2"><dt class="font-medium">Kwota roszczenia</dt><dd class="text-lg font-semibold">${money(itemsTotal())}</dd></div>
       </dl>
-      <p class="text-xs text-slate-500">Termin wypłaty: 30 dni od dnia, w którym ubezpieczyciel otrzyma zgłoszenie (art. 817 § 1 KC). Jeśli wyślesz zgłoszenie dziś, to ok. ${fmtDate(addDays(today(), 30))}.</p>`;
+      <p class="text-xs text-slate-600">Termin wypłaty: 30 dni od dnia, w którym ubezpieczyciel otrzyma zgłoszenie (art. 817 § 1 KC). Jeśli wyślesz zgłoszenie dziś, to ok. ${fmtDate(addDays(today(), 30))}.</p>`;
     renderLock();
   }
 
@@ -594,14 +589,14 @@
     const prev = $('.photo-preview', slot);
     prev.classList.toggle('hidden', !p);
     $('.photo-remove', slot).classList.toggle('hidden', !p);
-    slot.classList.toggle('border-emerald-400', !!p);
-    slot.classList.toggle('bg-emerald-50/40', !!p);
-    slot.classList.toggle('border-slate-300', !p);
+    slot.classList.toggle('border-teal-600', !!p);
+    slot.classList.toggle('bg-teal-50/40', !!p);
+    slot.classList.toggle('border-stone-300', !p);
     if (p) {
       $('img', prev).src = p.data;
       const d = new Date(p.ts);
       const low = Math.max(p.w, p.h) < 1000;
-      $('.photo-meta', prev).innerHTML = `✔ ${p.w}×${p.h} px · data pliku: ${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}${low ? ' · <b class="text-red-600">niska rozdzielczość – zrób ostrzejsze zdjęcie</b>' : ''}`;
+      $('.photo-meta', prev).innerHTML = `✔ ${p.w}×${p.h} px · data pliku: ${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}${low ? ' · <b class="text-red-700">niska rozdzielczość – zrób ostrzejsze zdjęcie</b>' : ''}`;
     }
     const count = [1, 2, 3].filter(i => photos[i]).length;
     $('#photo-status').textContent = count === 3 ? '✔ Masz wszystkie 3 wymagane zdjęcia.' : `Dodano ${count} z 3 wymaganych zdjęć.`;
@@ -957,7 +952,6 @@
     $$('[data-price]').forEach(el => { el.textContent = PRICE; });
     $$('[data-site-url]').forEach(el => { el.textContent = (CFG.siteUrl || location.origin).replace(/^https?:\/\//, '').replace(/\/$/, ''); });
     $$('[data-seller]').forEach(el => { const v = CFG.seller[el.dataset.seller]; if (v) el.textContent = v; });
-    $$('[data-contact]').forEach(a => { a.href = EMAIL_RE.test(CFG.seller.email) ? `mailto:${CFG.seller.email}` : '#'; });
   }
   function bindPayment() {
     $('#btn-download').addEventListener('click', () => {
@@ -985,6 +979,7 @@
     bindPhotos();
     bindPayment();
     renderPartners();
+    renderAffiliates();
     renderItems();
 
     $('#wiz-next').addEventListener('click', () => {

@@ -28,13 +28,10 @@ window.SITE_CONFIG = Object.freeze({
   }),
 
   // ── REKLAMA LOKALNA / PARTNERZY ───────────────────────────────────────
-  // Kontakt dla firm, które chcą wykupić miejsce reklamowe. Puste = brak linku.
-  adContactEmail: '',
-  // Telefon dla reklamodawców (pokazywany jako SMS / WhatsApp). Puste = ukryte.
-  adContactPhone: '+48579139744',
+  // Kontakt dla reklamodawców jest tylko na stronie /kontakt.html (bez numeru telefonu na stronie głównej).
 
-  // Partnerzy wyświetlani na górze strony (tylko prawdziwe, opłacone reklamy). Przykład wpisu:
+  // Partnerzy wyświetlani pod kreatorem (tylko prawdziwe, opłacone reklamy). Przykład wpisu:
   // { name: 'Nazwa firmy', text: 'Krótki opis.', phone: '+48 …', url: 'https://…' }
-  // Pusta lista = neutralna ramka „Miejsce dla partnera – kontakt”.
+  // Pusta lista = brak ramki (wolne miejsce reklamowe pokazuje boks „Twoja reklama tutaj”).
   partners: []
 });

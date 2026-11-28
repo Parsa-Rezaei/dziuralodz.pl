@@ -1,0 +1,14 @@
+# DziuraŁódź
+
+> Bezpłatne narzędzie dla kierowców, którzy uszkodzili auto (opona, felga, zawieszenie) na dziurze w drodze w Łodzi. Pomaga ustalić zarządcę drogi (ZDiT lub GDDKiA), porównać zgłoszenie z OC Miasta Łodzi z własnym AC, zrobić 3 zdjęcia wymagane przez ZDiT i przygotować zgłoszenie szkody z oświadczeniem świadka w PDF.
+
+Najważniejsze fakty (stan na 2026 r., wg stron Urzędu Miasta Łodzi):
+- Szkody na drogach publicznych w granicach Łodzi (poza autostradami i drogami ekspresowymi) zgłasza się do Zarządu Dróg i Transportu w Łodzi (ZDiT), ul. Tuwima 36, 90-002 Łódź, zdit@zdit.uml.lodz.pl.
+- Szkody z lat 2023–2026 obejmuje polisa OC Miasta Łodzi w PZU S.A. nr 1077814389.
+- Autostrady i drogi ekspresowe: GDDKiA Oddział w Łodzi, ul. Irysowa 2, 91-857 Łódź.
+- Ubezpieczyciel wypłaca odszkodowanie w terminie 30 dni od zawiadomienia (art. 817 § 1 KC); roszczenie przedawnia się co do zasady po 3 latach (art. 442¹ § 1 KC).
+
+## Strony
+
+- [Kreator zgłoszenia szkody i FAQ](https://dziuralodz.pl/): ustalenie zarządcy drogi, kalkulator OC Miasta vs AC, 3 wymagane zdjęcia, kreator zgłoszenia, najczęstsze pytania
+- [Kontakt i reklama](https://dziuralodz.pl/kontakt.html): współpraca i reklama dla firm z Łodzi

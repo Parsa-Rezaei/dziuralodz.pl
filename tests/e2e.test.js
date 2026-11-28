@@ -132,8 +132,13 @@ async function fillWizard(page) {
   check(await page.locator('h1').innerText() === 'Odszkodowanie za dziurę w drodze w Łodzi', 'nagłówek H1');
   const ld = await page.$$eval('script[type="application/ld+json"]', s => s.map(x => JSON.parse(x.textContent)['@type']));
   check(ld.includes('FAQPage') && ld.includes('SoftwareApplication'), 'JSON-LD poprawny (FAQPage + SoftwareApplication)');
-  const partnersTxt = await page.locator('#partners').innerText();
-  check(partnersTxt.includes('Miejsce dla partnera – kontakt') && partnersTxt.includes('WhatsApp'), 'neutralna ramka partnera z kontaktem (bez wymyślonych firm)');
+  check(await page.locator('#partners').isHidden(), 'brak ramki partnera bez opłaconych reklam');
+  check(!(await page.content()).includes('579') && !fs.readFileSync(path.join(SITE, 'index.html'), 'utf8').includes('579'), 'brak numeru telefonu właściciela na stronie głównej');
+  const adBox = page.locator('aside[aria-label="Reklama"]');
+  check((await adBox.innerText()).includes('Twoja reklama tutaj') && await adBox.locator('a').getAttribute('href') === '/kontakt.html', 'boks „Twoja reklama tutaj” → /kontakt.html');
+  check(await page.locator('#affiliates').isHidden(), 'linki partnerskie z pustym url nie są wyświetlane');
+  check((await page.locator('footer').innerText()).includes('Strona może zawierać linki partnerskie'), 'stopka: informacja o linkach partnerskich');
+  check(await page.locator('footer a[href="/kontakt.html"]').innerText() === 'Kontakt / Reklama', 'stopka: link Kontakt / Reklama');
 
   await page.locator('input[name="road_type"][value="city"]').check();
   check((await page.locator('#juris-result').innerText()).includes('Zgłaszasz do ZDiT'), 'Krok 0: droga w Łodzi → ZDiT');
@@ -360,6 +365,40 @@ async function fillWizard(page) {
   await page.keyboard.press('Escape');
   await page.click('footer [data-open="dlgPrivacy"]');
   check((await page.locator('#dlgPrivacy').innerText()).includes('IndexedDB'), 'Polityka prywatności opisuje przechowywanie zdjęć');
+  check(page.errors.length === 0, 'brak błędów JS (układ)', page.errors);
+  await context.close();
+
+  /* ======================= 5. Linki partnerskie i podstrony ======================= */
+  ({ context, page } = await newPage(browser));
+  await page.route('**/assets/affiliate.js', r => r.fulfill({ contentType: 'text/javascript', body: `window.AFFILIATES = [
+    { id: 'opony', text: 'Nowe opony online – sprawdź ceny', url: 'https://example.com/opony' },
+    { id: 'pozyczka', text: 'Szybka pożyczka na naprawę', url: 'https://example.com/loan' },
+    { id: 'zly', text: 'Link bez https', url: 'javascript:alert(1)' },
+    { id: 'oc-assistance', text: 'OC z assistance oponowym i holowaniem – porównaj oferty', url: 'https://example.com/oc' },
+    { id: 'trzeci', text: 'Trzeci boks', url: 'https://example.com/3' }
+  ];` }));
+  await page.goto(LOCAL);
+  const aff = page.locator('#affiliates a');
+  check(await aff.count() === 2, 'linki partnerskie: maks. 2, bez pożyczek i bez linków innych niż https', await aff.count());
+  check(await aff.first().getAttribute('rel') === 'sponsored noopener' && await aff.first().getAttribute('target') === '_blank', 'linki partnerskie: rel="sponsored noopener", target="_blank"');
+  check((await aff.first().innerText()).includes('link partnerski / reklama'), 'linki partnerskie: widoczna etykieta');
+  const order = await page.evaluate(() => {
+    const a = document.getElementById('affiliates'), k = document.getElementById('kreator');
+    return !!(k.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  check(order, 'linki partnerskie są pod kreatorem');
+  await context.close();
+
+  ({ context, page } = await newPage(browser));
+  await page.goto(`${LOCAL}kontakt.html`);
+  const kontakt = await page.locator('main').innerText();
+  check(kontakt.includes('Reklama i współpraca') && kontakt.includes('+48 579 139 744') && kontakt.includes('@'), 'kontakt.html: telefon i e-mail pod „Reklama i współpraca”');
+  check(await page.locator('a[href^="https://wa.me/48579139744"]').count() === 1 && await page.locator('a[href="sms:+48579139744"]').count() === 1, 'kontakt.html: WhatsApp i SMS');
+  check(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)), 'kontakt.html: brak poziomego przewijania');
+  await page.screenshot({ path: path.join(OUT, 'kontakt-mobile.png'), fullPage: true });
+  await page.goto(`${LOCAL}404.html`);
+  check((await page.locator('h1').innerText()) === 'Nie ma takiej strony', '404.html działa');
+  check(page.errors.length === 0, 'brak błędów JS (podstrony)', page.errors);
   await context.close();
 
   await browser.close();

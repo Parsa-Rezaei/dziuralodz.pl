@@ -9,7 +9,7 @@ The website has no database and stores no visitor data on a server, so there is 
 5. **Domain registrar (OVH / nazwa.pl):** 2-step authentication and domain transfer lock. Auto-renew ON, so the domain does not expire and get bought by someone else.
 6. **Phishing:** Stripe, GitHub and OVH never ask for your password by email or SMS. Always log in by typing the address yourself.
 7. **AI browser agent:** never give it passwords, 2FA codes, card numbers or ID documents. Enter those yourself.
-8. **Monthly:** open `public/assets/config.js` on GitHub and check that `paymentUrl`, `adContactPhone` and `partners` are what you set.
+8. **Monthly:** open `public/assets/config.js` on GitHub and check that `paymentUrl` and `partners` are what you set, and that `public/kontakt.html` and `public/assets/affiliate.js` show your own phone, e-mail and links.
 
 ## Payment check
 The PDF unlocks only after `functions/api/verify.js` confirms with Stripe that the checkout session is paid, for this Payment Link, the expected amount (999 grosze), in PLN, live mode, and bound to the order id created in this browser. Typing `?platnosc=sukces` or editing `localStorage` unlocks nothing (covered by `tests/e2e.test.js`).
