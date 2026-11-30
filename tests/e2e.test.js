@@ -136,7 +136,11 @@ async function fillWizard(page) {
   check(!(await page.content()).includes('579') && !fs.readFileSync(path.join(SITE, 'index.html'), 'utf8').includes('579'), 'brak numeru telefonu właściciela na stronie głównej');
   const adBox = page.locator('aside[aria-label="Reklama"]');
   check((await adBox.innerText()).includes('Twoja reklama tutaj') && await adBox.locator('a').getAttribute('href') === '/kontakt.html', 'boks „Twoja reklama tutaj” → /kontakt.html');
-  check(await page.locator('#affiliates').isHidden(), 'linki partnerskie z pustym url nie są wyświetlane');
+  const liveAff = page.locator('#affiliates a');
+  check(await liveAff.count() === 1, 'affiliate.js: tylko „opony” (pusty url „oc-assistance” ukryty)', await liveAff.count());
+  check(await liveAff.first().getAttribute('href') === 'https://www.awin1.com/cread.php?awinmid=82555&awinaffid=3171679' &&
+    await liveAff.first().getAttribute('rel') === 'sponsored noopener' && await liveAff.first().getAttribute('target') === '_blank' &&
+    (await liveAff.first().innerText()).includes('link partnerski / reklama'), 'affiliate.js: link Tanie-Opony (Awin) z etykietą i rel="sponsored noopener"');
   check((await page.locator('footer').innerText()).includes('Strona może zawierać linki partnerskie'), 'stopka: informacja o linkach partnerskich');
   check(await page.locator('footer a[href="/kontakt.html"]').innerText() === 'Kontakt / Reklama', 'stopka: link Kontakt / Reklama');
 
