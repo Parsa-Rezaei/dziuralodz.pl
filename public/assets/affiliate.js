@@ -1,5 +1,5 @@
 /* =====================================================================
-   BANERY PARTNERSKIE – pod sekcją „Jak uzyskać odszkodowanie…”, nigdy nad kreatorem.
+   BANERY PARTNERSKIE – zaraz pod kreatorem zgłoszenia, nigdy nad nim.
    - Pusty url lub img = baner się nie wyświetla.
    - Tylko adresy https://, maksymalnie 2 banery.
    - Baner szerszy niż ekran jest ukrywany (np. 728×90 na telefonie).

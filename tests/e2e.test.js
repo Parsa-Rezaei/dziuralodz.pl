@@ -152,10 +152,10 @@ async function fillWizard(page) {
   check(await bannerA.isVisible() && await bannerB.isHidden(), 'telefon (390 px): widoczny baner A, baner B 728 px ukryty');
   check((await bannerA.innerText()).trim().toLowerCase().startsWith('reklama') && (await page.locator('#affiliates').innerText()).includes('Linki partnerskie (reklama)'), 'banery: etykieta „Reklama” i opis „Linki partnerskie (reklama)”');
   const bannerOrder = await page.evaluate(() => {
-    const a = document.getElementById('affiliates'), steps = document.getElementById('jak-h').closest('section'), foot = document.querySelector('footer');
-    return !!(steps.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(a.compareDocumentPosition(foot) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const a = document.getElementById('affiliates'), form = document.getElementById('kreator'), steps = document.getElementById('jak-h').closest('section');
+    return !!(form.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(a.compareDocumentPosition(steps) & Node.DOCUMENT_POSITION_FOLLOWING);
   });
-  check(bannerOrder, 'banery: po krokach „Jak uzyskać odszkodowanie”, przed stopką');
+  check(bannerOrder, 'banery: zaraz po kreatorze zgłoszenia, przed „Jak uzyskać odszkodowanie”');
   check(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)), 'banery: brak poziomego przewijania na telefonie');
   check((await page.locator('footer').innerText()).includes('Strona może zawierać linki partnerskie'), 'stopka: informacja o linkach partnerskich');
   check(await page.locator('footer a[href="/kontakt.html"]').innerText() === 'Kontakt / Reklama', 'stopka: link Kontakt / Reklama');
