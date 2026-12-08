@@ -57,10 +57,12 @@
   });
   // Linki partnerskie (public/assets/affiliate.js): tylko https, maks. 2, bez pożyczek i kredytów; pusty url = brak boksu.
   const NO_CREDIT_RE = /po[zż]ycz|kredyt|chwil[oó]wk|loan|credit/i;
+  const dim = v => (Number.isInteger(v) && v > 0 && v <= 2000 ? v : 0);
   const AFFILIATES = (Array.isArray(window.AFFILIATES) ? window.AFFILIATES : [])
-    .filter(a => a && typeof a === 'object' && typeof a.text === 'string' && a.text.trim() && httpsUrl(a.url) && !NO_CREDIT_RE.test(`${a.id} ${a.text} ${a.url}`))
+    .filter(a => a && typeof a === 'object' && httpsUrl(a.url) && httpsUrl(a.img) && dim(a.width) && dim(a.height) &&
+      !NO_CREDIT_RE.test(`${a.id} ${a.alt} ${a.url}`))
     .slice(0, 2)
-    .map(a => ({ id: str(a.id), text: a.text.trim(), url: httpsUrl(a.url) }));
+    .map(a => ({ id: str(a.id), url: httpsUrl(a.url), img: httpsUrl(a.img), width: a.width, height: a.height, alt: str(a.alt) || 'Reklama' }));
   const PRICE = money(CFG.price);
   // Tryb demonstracyjny (PDF bez opłaty) działa WYŁĄCZNIE lokalnie i tylko bez skonfigurowanej płatności.
   const IS_LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -307,11 +309,25 @@
     el.classList.remove('hidden');
   }
 
+  // Banery: ukrywamy ten, który jest szerszy niż dostępne miejsce (np. 728×90 na telefonie) – zamiast go zmniejszać.
+  function fitAffiliates() {
+    const el = $('#affiliates');
+    $$('.aff-banner', el).forEach(b => b.classList.remove('hidden'));
+    const room = $('.aff-list', el).clientWidth;
+    $$('.aff-banner', el).forEach(b => b.classList.toggle('hidden', +b.dataset.w > room));
+  }
   function renderAffiliates() {
     const el = $('#affiliates');
     if (!AFFILIATES.length) return;
-    el.innerHTML = AFFILIATES.map(a => `<a class="block rounded-2xl border border-stone-200 bg-white p-5 hover:border-teal-700" href="${esc(a.url)}" target="_blank" rel="sponsored noopener" data-aff="${esc(a.id)}"><span class="text-xs text-slate-600">link partnerski / reklama</span><span class="mt-1 block font-medium text-slate-900">${esc(a.text)} <span aria-hidden="true">→</span></span></a>`).join('');
+    el.innerHTML = `<p class="text-xs text-slate-600">Linki partnerskie (reklama)</p><div class="aff-list mt-3 flex flex-wrap items-start justify-center gap-6">${AFFILIATES.map(a => `
+      <div class="aff-banner max-w-full" data-aff="${esc(a.id)}" data-w="${a.width}">
+        <p class="mb-1 text-[11px] uppercase tracking-wider text-slate-600">Reklama</p>
+        <a href="${esc(a.url)}" target="_blank" rel="sponsored noopener" class="block"><img src="${esc(a.img)}" width="${a.width}" height="${a.height}" alt="${esc(a.alt)}" loading="lazy" decoding="async" class="h-auto max-w-full"></a>
+      </div>`).join('')}</div>`;
     el.classList.remove('hidden');
+    fitAffiliates();
+    let t;
+    window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fitAffiliates, 150); });
   }
 
   function renderJuris() {

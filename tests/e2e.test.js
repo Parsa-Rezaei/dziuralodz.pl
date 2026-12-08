@@ -46,6 +46,10 @@ const pad = n => String(n).padStart(2, '0');
 const d = new Date(Date.now() - 2 * 864e5);
 const INCIDENT = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const PAY_KEY = 'dziuralodz.pay.v1';
+// 1×1 px PNG zamiast prawdziwych banerów Awin (test działa bez internetu).
+const BANNER_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const AWIN_A = 'https://www.awin1.com/cread.php?awinmid=82555&awinaffid=3171679';
+const AWIN_B = 'https://www.awin1.com/cread.php?awinmid=10169&awinaffid=3171679';
 
 async function newPage(browser, opts = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, acceptDownloads: true, locale: 'pl-PL', ...opts });
@@ -53,6 +57,7 @@ async function newPage(browser, opts = {}) {
     window.__csp = [];
     document.addEventListener('securitypolicyviolation', e => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
   });
+  await context.route('https://a1.awin1.com/**', r => r.fulfill({ status: 200, contentType: 'image/png', body: BANNER_PNG }));
   const page = await context.newPage();
   page.errors = [];
   page.on('pageerror', e => page.errors.push(String(e)));
@@ -136,11 +141,22 @@ async function fillWizard(page) {
   check(!(await page.content()).includes('579') && !fs.readFileSync(path.join(SITE, 'index.html'), 'utf8').includes('579'), 'brak numeru telefonu właściciela na stronie głównej');
   const adBox = page.locator('aside[aria-label="Reklama"]');
   check((await adBox.innerText()).includes('Twoja reklama tutaj') && await adBox.locator('a').getAttribute('href') === '/kontakt.html', 'boks „Twoja reklama tutaj” → /kontakt.html');
-  const liveAff = page.locator('#affiliates a');
-  check(await liveAff.count() === 1, 'affiliate.js: tylko „opony” (pusty url „oc-assistance” ukryty)', await liveAff.count());
-  check(await liveAff.first().getAttribute('href') === 'https://www.awin1.com/cread.php?awinmid=82555&awinaffid=3171679' &&
-    await liveAff.first().getAttribute('rel') === 'sponsored noopener' && await liveAff.first().getAttribute('target') === '_blank' &&
-    (await liveAff.first().innerText()).includes('link partnerski / reklama'), 'affiliate.js: link Tanie-Opony (Awin) z etykietą i rel="sponsored noopener"');
+  const bannerA = page.locator('.aff-banner[data-aff="opony"]'), bannerB = page.locator('.aff-banner[data-aff="tirendo"]');
+  check(await bannerA.locator('a').getAttribute('href') === AWIN_A && await bannerB.locator('a').getAttribute('href') === AWIN_B, 'banery: oba linki Awin w kodzie strony');
+  const imgA = bannerA.locator('img');
+  check(await imgA.getAttribute('src') === 'https://a1.awin1.com/ads/awin/82555/imgpl-1716299846737.png' && await imgA.getAttribute('width') === '300' &&
+    await imgA.getAttribute('height') === '250' && await imgA.getAttribute('loading') === 'lazy' && await imgA.getAttribute('alt') === 'Opony online - Tanie-Opony', 'baner A: obrazek 300×250, lazy, alt');
+  check(await bannerB.locator('img').getAttribute('alt') === 'Opony i felgi - Tirendo' && await bannerB.locator('img').getAttribute('width') === '728', 'baner B: obrazek 728×90, alt');
+  check(await bannerA.locator('a').getAttribute('rel') === 'sponsored noopener' && await bannerA.locator('a').getAttribute('target') === '_blank' &&
+    await bannerB.locator('a').getAttribute('rel') === 'sponsored noopener', 'banery: rel="sponsored noopener", target="_blank"');
+  check(await bannerA.isVisible() && await bannerB.isHidden(), 'telefon (390 px): widoczny baner A, baner B 728 px ukryty');
+  check((await bannerA.innerText()).trim().toLowerCase().startsWith('reklama') && (await page.locator('#affiliates').innerText()).includes('Linki partnerskie (reklama)'), 'banery: etykieta „Reklama” i opis „Linki partnerskie (reklama)”');
+  const bannerOrder = await page.evaluate(() => {
+    const a = document.getElementById('affiliates'), steps = document.getElementById('jak-h').closest('section'), foot = document.querySelector('footer');
+    return !!(steps.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(a.compareDocumentPosition(foot) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  check(bannerOrder, 'banery: po krokach „Jak uzyskać odszkodowanie”, przed stopką');
+  check(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)), 'banery: brak poziomego przewijania na telefonie');
   check((await page.locator('footer').innerText()).includes('Strona może zawierać linki partnerskie'), 'stopka: informacja o linkach partnerskich');
   check(await page.locator('footer a[href="/kontakt.html"]').innerText() === 'Kontakt / Reklama', 'stopka: link Kontakt / Reklama');
 
@@ -375,17 +391,22 @@ async function fillWizard(page) {
   /* ======================= 5. Linki partnerskie i podstrony ======================= */
   ({ context, page } = await newPage(browser));
   await page.route('**/assets/affiliate.js', r => r.fulfill({ contentType: 'text/javascript', body: `window.AFFILIATES = [
-    { id: 'opony', text: 'Nowe opony online – sprawdź ceny', url: 'https://example.com/opony' },
-    { id: 'pozyczka', text: 'Szybka pożyczka na naprawę', url: 'https://example.com/loan' },
-    { id: 'zly', text: 'Link bez https', url: 'javascript:alert(1)' },
-    { id: 'oc-assistance', text: 'OC z assistance oponowym i holowaniem – porównaj oferty', url: 'https://example.com/oc' },
-    { id: 'trzeci', text: 'Trzeci boks', url: 'https://example.com/3' }
+    { id: 'pusty', url: '', img: 'https://a1.awin1.com/x.png', width: 300, height: 250, alt: 'Pusty url' },
+    { id: 'pozyczka', url: 'https://example.com/loan', img: 'https://a1.awin1.com/x.png', width: 300, height: 250, alt: 'Szybka pożyczka' },
+    { id: 'zly', url: 'javascript:alert(1)', img: 'https://a1.awin1.com/x.png', width: 300, height: 250, alt: 'Zły link' },
+    { id: 'opony', url: '${AWIN_A}', img: 'https://a1.awin1.com/a.png', width: 300, height: 250, alt: 'A' },
+    { id: 'tirendo', url: '${AWIN_B}', img: 'https://a1.awin1.com/b.png', width: 728, height: 90, alt: 'B' },
+    { id: 'trzeci', url: 'https://example.com/3', img: 'https://a1.awin1.com/c.png', width: 300, height: 250, alt: 'C' }
   ];` }));
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(LOCAL);
-  const aff = page.locator('#affiliates a');
-  check(await aff.count() === 2, 'linki partnerskie: maks. 2, bez pożyczek i bez linków innych niż https', await aff.count());
-  check(await aff.first().getAttribute('rel') === 'sponsored noopener' && await aff.first().getAttribute('target') === '_blank', 'linki partnerskie: rel="sponsored noopener", target="_blank"');
-  check((await aff.first().innerText()).includes('link partnerski / reklama'), 'linki partnerskie: widoczna etykieta');
+  const aff = page.locator('#affiliates .aff-banner');
+  check(await aff.count() === 2 && await aff.nth(0).getAttribute('data-aff') === 'opony' && await aff.nth(1).getAttribute('data-aff') === 'tirendo',
+    'banery: maks. 2, pusty url / pożyczka / link inny niż https odrzucone', await aff.count());
+  check(await aff.nth(0).isVisible() && await aff.nth(1).isVisible(), 'komputer (1280 px): oba banery widoczne');
+  check(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)), 'komputer: brak poziomego przewijania');
+  check(page.errors.length === 0 && (await page.evaluate(() => window.__csp)).length === 0, 'banery: brak błędów JS i naruszeń CSP', [page.errors, await page.evaluate(() => window.__csp)]);
+  await page.locator('#affiliates').screenshot({ path: path.join(OUT, 'banners-desktop.png') });
   const order = await page.evaluate(() => {
     const a = document.getElementById('affiliates'), k = document.getElementById('kreator');
     return !!(k.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING);

@@ -41,7 +41,7 @@ Demo mode (free PDF) runs only on `localhost` / `127.0.0.1` while `paymentUrl` i
 | `seller` | `name`, `address`, `email` for the Regulamin and Polityka prywatności (required by Polish consumer law). |
 | `partners` | Real, paid local ads only, shown below the claim wizard. Empty = no partner box (the static "Twoja reklama tutaj" box links to `/kontakt.html`). |
 
-Affiliate links: `public/assets/affiliate.js` (max 2, `https://` only, empty `url` = not shown, loan/credit links are rejected). The owner's phone number is only on `public/kontakt.html`.
+Affiliate banners: `public/assets/affiliate.js` (`url`, `img`, `width`, `height`, `alt`; max 2, `https://` only, empty `url` = not shown, loan/credit links are rejected, a banner wider than the screen is hidden). Banner images from a host other than `a1.awin1.com` must be added to `img-src` in `public/_headers`. The owner's phone number is only on `public/kontakt.html`.
 
 ## Custom domain
 
