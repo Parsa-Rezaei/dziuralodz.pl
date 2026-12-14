@@ -282,10 +282,11 @@
     if (y < 2022) return { known: false, text: 'ubezpieczyciela Miasta dla tego roku potwierdź w ZDiT' };
     return { known: false, text: 'brak opublikowanych danych o ubezpieczycielu na ten rok – ZDiT przekaże zgłoszenie właściwemu ubezpieczycielowi' };
   }
+  // Koniec 3-letniego terminu (art. 112 KC): ten sam dzień miesiąca, a gdy go nie ma (29 lutego) – ostatni dzień miesiąca.
   function limitationDate(date) {
-    const d = new Date(date + 'T12:00:00');
-    d.setFullYear(d.getFullYear() + 3);
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const [y, m, d] = date.split('-').map(Number);
+    const last = new Date(y + 3, m, 0).getDate();
+    return `${y + 3}-${pad(m)}-${pad(Math.min(d, last))}`;
   }
   const streetFull = () => { const s = String(state.street || '').trim(); return !s ? '…' : /^(ul|al|pl|os|aleja|plac|rondo|skwer|trasa)\b/i.test(s) ? s : `ul. ${s}`; };
   const driverName = () => state.driver_same ? state.owner_name : state.driver_name;

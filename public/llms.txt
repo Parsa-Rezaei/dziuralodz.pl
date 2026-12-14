@@ -1,14 +1,32 @@
 # DziuraŁódź
 
-> Bezpłatne narzędzie dla kierowców, którzy uszkodzili auto (opona, felga, zawieszenie) na dziurze w drodze w Łodzi. Pomaga ustalić zarządcę drogi (ZDiT lub GDDKiA), porównać zgłoszenie z OC Miasta Łodzi z własnym AC, zrobić 3 zdjęcia wymagane przez ZDiT i przygotować zgłoszenie szkody z oświadczeniem świadka w PDF.
+> Niezależne narzędzie dla kierowców, którzy uszkodzili auto (opona, felga, zawieszenie) na dziurze w drodze w Łodzi: ustala zarządcę drogi (ZDiT lub GDDKiA), porównuje zgłoszenie z OC Miasta Łodzi z własnym AC i przygotowuje zgłoszenie szkody do Zarządu Dróg i Transportu w Łodzi w PDF. To nie jest porada prawna.
 
-Najważniejsze fakty (stan na 2026 r., wg stron Urzędu Miasta Łodzi):
-- Szkody na drogach publicznych w granicach Łodzi (poza autostradami i drogami ekspresowymi) zgłasza się do Zarządu Dróg i Transportu w Łodzi (ZDiT), ul. Tuwima 36, 90-002 Łódź, zdit@zdit.uml.lodz.pl.
-- Szkody z lat 2023–2026 obejmuje polisa OC Miasta Łodzi w PZU S.A. nr 1077814389.
-- Autostrady i drogi ekspresowe: GDDKiA Oddział w Łodzi, ul. Irysowa 2, 91-857 Łódź.
-- Ubezpieczyciel wypłaca odszkodowanie w terminie 30 dni od zawiadomienia (art. 817 § 1 KC); roszczenie przedawnia się co do zasady po 3 latach (art. 442¹ § 1 KC).
+Ostatnia aktualizacja: 2026-12-14. Stan prawny na: 14 grudnia 2026 r.
+
+## Najważniejsze fakty
+
+- Na drogach publicznych w granicach Łodzi (poza autostradami i drogami ekspresowymi) zarządcą jest Prezydent Miasta Łodzi (art. 19 ust. 5 ustawy z dnia 21 marca 1985 r. o drogach publicznych); w jego imieniu działa Zarząd Dróg i Transportu w Łodzi (ZDiT), ul. Tuwima 36, 90-002 Łódź, zdit@zdit.uml.lodz.pl.
+- Szkody z lat 2023–2026 obejmuje polisa OC Miasta Łodzi w PZU S.A. nr 1077814389 (według strony Urzędu Miasta Łodzi). ZDiT przekazuje zgłoszenie przez brokera do ubezpieczyciela.
+- Autostrady i drogi ekspresowe w rejonie Łodzi: GDDKiA Oddział w Łodzi, ul. Irysowa 2, 91-857 Łódź.
+- ZDiT wymaga 3 zdjęć: bezpośredniej przyczyny szkody, lokalizacji na tle otoczenia oraz pojazdu z tablicą rejestracyjną i uszkodzeniem; do tego kopia dowodu rejestracyjnego.
+- Ubezpieczyciel wypłaca odszkodowanie w terminie 30 dni od zawiadomienia (art. 817 § 1 Kodeksu cywilnego); roszczenie przedawnia się co do zasady po 3 latach (art. 442¹ § 1 Kodeksu cywilnego).
+- Kalkulator: AC realnie = max(0, koszt − udział własny) − składka × wzrost% × lata; różnica na korzyść zgłoszenia z OC Miasta = koszt − AC realnie.
 
 ## Strony
 
-- [Kreator zgłoszenia szkody i FAQ](https://dziuralodz.pl/): ustalenie zarządcy drogi, kalkulator OC Miasta vs AC, 3 wymagane zdjęcia, kreator zgłoszenia, najczęstsze pytania
-- [Kontakt i reklama](https://dziuralodz.pl/kontakt.html): współpraca i reklama dla firm z Łodzi
+- [Kreator zgłoszenia szkody, kalkulator i FAQ](https://dziuralodz.pl/): zarządca drogi, kalkulator OC Miasta vs AC z przykładami, 3 wymagane zdjęcia, kreator zgłoszenia, 10 najczęstszych pytań
+- [Jak zgłosić szkodę – krok po kroku](https://dziuralodz.pl/poradnik/zgloszenie-szkody): kto płaci, podstawa prawna, dokumenty, termin zgłoszenia
+- [Jakie zdjęcia i dowody zebrać](https://dziuralodz.pl/poradnik/zdjecia-i-dowody): 3 zdjęcia ZDiT, pomiar dziury, świadek, notatka służb, lista kontrolna
+- [Odmowa odszkodowania – co zrobić](https://dziuralodz.pl/poradnik/odmowa-odszkodowania): reklamacja (30/60 dni), Rzecznik Finansowy, sąd, przedawnienie
+- [O serwisie i kontakt](https://dziuralodz.pl/kontakt): kto prowadzi serwis, kontakt, reklama
+- [Polityka prywatności](https://dziuralodz.pl/polityka-prywatnosci): dane zostają w przeglądarce, brak cookies śledzących
+
+## Źródła
+
+- [Urząd Miasta Łodzi – Zgłoszenie szkody (odszkodowania)](https://uml.lodz.pl/komunikacja-i-transport/kierowca/zgloszenie-szkody-odszkodowania/)
+- [BIP Łódź – procedura KA-01544](https://bip.uml.lodz.pl/urzad-miasta/zalatw-sprawe-urzedowa/wyszukiwarka-spraw/kierowcy-i-pojazdy/pojazdy/KA-01544/)
+- [Ustawa z dnia 21 marca 1985 r. o drogach publicznych](https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU19850140060)
+- [Ustawa z dnia 23 kwietnia 1964 r. – Kodeks cywilny](https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU19640160093)
+- [Ustawa z dnia 5 sierpnia 2015 r. o rozpatrywaniu reklamacji przez podmioty rynku finansowego, o Rzeczniku Finansowym i o Funduszu Edukacji Finansowej](https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20150001348)
+- [Rzecznik Finansowy – poradnik o szkodach z OC zarządcy drogi](https://rf.gov.pl/wp-content/uploads/2024/12/OC-Zarzad-Drog_revMK.pdf)

@@ -47,6 +47,10 @@ Affiliate banners: `public/assets/affiliate.js` (`url`, `img`, `width`, `height`
 
 Cloudflare Pages → Custom domains. Then replace the old `github.io` address in `public/index.html`, `public/robots.txt` and `public/sitemap.xml`, and set `siteUrl` in `config.js`.
 
+## Pages and SEO
+
+Pages: `/` (tool, calculator, FAQ), `/poradnik/zgloszenie-szkody`, `/poradnik/zdjecia-i-dowody`, `/poradnik/odmowa-odszkodowania`, `/kontakt` (O serwisie i kontakt), `/polityka-prywatnosci`, `404.html`. Cloudflare Pages serves `x.html` at `/x`, so canonicals, links and the sitemap use URLs without `.html`. `npm run build` regenerates `public/sitemap.xml` (every page without `noindex`, lastmod from git). When facts change, update the dates "Stan prawny na" / "Ostatnia aktualizacja" and `dateModified` together.
+
 ## Keep the facts current
 
 The city's insurer data (PZU S.A., policy 1077814389) covers incidents from 2023–2026. When Łódź publishes the insurer for 2027, update `PZU` in `public/assets/app.js` and the texts in `public/index.html`.

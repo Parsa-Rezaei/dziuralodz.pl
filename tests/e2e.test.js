@@ -32,13 +32,18 @@ const HEADERS = {};
 
 const MODE = { paymentUrl: '' };
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain' };
+// Jak Cloudflare Pages: /strona → strona.html, /strona.html → 308 na /strona, brak pliku → 404.html z kodem 404.
 const server = http.createServer((req, res) => {
-  const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/\/$/, '/index.html');
-  const file = path.join(SITE, rel);
-  if (!file.startsWith(SITE + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('nf'); return; }
+  const url = new URL(req.url, 'http://x');
+  const pathname = decodeURIComponent(url.pathname);
+  if (pathname.endsWith('.html')) { res.writeHead(308, { location: (pathname === '/index.html' ? '/' : pathname.slice(0, -5)) + url.search }); res.end(); return; }
+  let rel = pathname.replace(/\/$/, '/index.html');
+  if (!path.extname(rel)) rel += '.html';
+  let file = path.join(SITE, rel), status = 200;
+  if (!file.startsWith(SITE + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { file = path.join(SITE, '404.html'); rel = '/404.html'; status = 404; }
   let body = fs.readFileSync(file);
   if (rel === '/assets/config.js') body = Buffer.from(body.toString('utf8').replace(/paymentUrl: '[^']*',/, `paymentUrl: '${MODE.paymentUrl || ''}',`));
-  res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream', ...HEADERS });
+  res.writeHead(status, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream', ...HEADERS });
   res.end(body);
 });
 
@@ -68,6 +73,7 @@ async function newPage(browser, opts = {}) {
 async function pdfInfo(download, name) {
   const f = path.join(OUT, name);
   await download.saveAs(f);
+  check(/^zgloszenie-szkody-[A-Z0-9]+-\d{4}-\d{2}-\d{2}\.pdf$/.test(download.suggestedFilename()), `PDF: nazwa pliku ${download.suggestedFilename()}`);
   return {
     text: execFileSync('pdftotext', ['-layout', f, '-']).toString(),
     images: execFileSync('pdfimages', ['-list', f]).toString().trim().split('\n').length - 2,
@@ -136,11 +142,11 @@ async function fillWizard(page) {
   check((await page.title()).includes('Odszkodowanie za dziurę w drodze Łódź'), 'tytuł strony');
   check(await page.locator('h1').innerText() === 'Odszkodowanie za dziurę w drodze w Łodzi', 'nagłówek H1');
   const ld = await page.$$eval('script[type="application/ld+json"]', s => s.map(x => JSON.parse(x.textContent)['@type']));
-  check(ld.includes('FAQPage') && ld.includes('SoftwareApplication'), 'JSON-LD poprawny (FAQPage + SoftwareApplication)');
+  check(['WebSite', 'Organization', 'WebApplication', 'WebPage', 'FAQPage'].every(t => ld.includes(t)), 'JSON-LD poprawny (WebSite, Organization, WebApplication, WebPage, FAQPage)');
   check(await page.locator('#partners').isHidden(), 'brak ramki partnera bez opłaconych reklam');
   check(!(await page.content()).includes('579') && !fs.readFileSync(path.join(SITE, 'index.html'), 'utf8').includes('579'), 'brak numeru telefonu właściciela na stronie głównej');
   const adBox = page.locator('aside[aria-label="Reklama"]');
-  check((await adBox.innerText()).includes('Twoja reklama tutaj') && await adBox.locator('a').getAttribute('href') === '/kontakt.html', 'boks „Twoja reklama tutaj” → /kontakt.html');
+  check((await adBox.innerText()).includes('Twoja reklama tutaj') && await adBox.locator('a').getAttribute('href') === '/kontakt', 'boks „Twoja reklama tutaj” → /kontakt');
   const bannerA = page.locator('.aff-banner[data-aff="opony"]'), bannerB = page.locator('.aff-banner[data-aff="tirendo"]');
   check(await bannerA.locator('a').getAttribute('href') === AWIN_A && await bannerB.locator('a').getAttribute('href') === AWIN_B, 'banery: oba linki Awin w kodzie strony');
   const imgA = bannerA.locator('img');
@@ -158,7 +164,8 @@ async function fillWizard(page) {
   check(bannerOrder, 'banery: zaraz po kreatorze zgłoszenia, przed „Jak uzyskać odszkodowanie”');
   check(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)), 'banery: brak poziomego przewijania na telefonie');
   check((await page.locator('footer').innerText()).includes('Strona może zawierać linki partnerskie'), 'stopka: informacja o linkach partnerskich');
-  check(await page.locator('footer a[href="/kontakt.html"]').innerText() === 'Kontakt / Reklama', 'stopka: link Kontakt / Reklama');
+  check(await page.locator('footer a[href="/kontakt"]').innerText() === 'Kontakt / Reklama', 'stopka: link Kontakt / Reklama');
+  check(await page.locator('footer a[href^="https://parkowanielodz.pl"], footer a[href^="https://karaufg.pl"]').count() === 2, 'stopka: 2 linki do serwisów siostrzanych');
 
   await page.locator('input[name="road_type"][value="city"]').check();
   check((await page.locator('#juris-result').innerText()).includes('Zgłaszasz do ZDiT'), 'Krok 0: droga w Łodzi → ZDiT');
@@ -383,9 +390,13 @@ async function fillWizard(page) {
   const terms = (await page.locator('#dlgTerms').innerText()).replace(/\s/g, ' ');
   check(terms.includes('9,99 zł') && terms.includes('art. 38 pkt 13'), 'Regulamin: cena i podstawa utraty prawa odstąpienia');
   await page.keyboard.press('Escape');
-  await page.click('footer [data-open="dlgPrivacy"]');
-  check((await page.locator('#dlgPrivacy').innerText()).includes('IndexedDB'), 'Polityka prywatności opisuje przechowywanie zdjęć');
+  // Klawiatura: Tab dochodzi do głównego przycisku i ma widoczny fokus.
+  await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
+  const focusOk = await page.evaluate(() => { const el = document.activeElement; const cs = getComputedStyle(el); return !!el && el !== document.body && (cs.outlineStyle !== 'none' || cs.boxShadow !== 'none'); });
+  check(focusOk, 'klawiatura: fokus widoczny po Tab');
   check(page.errors.length === 0, 'brak błędów JS (układ)', page.errors);
+  await Promise.all([page.waitForURL(/polityka-prywatnosci/), page.click('footer a[href="/polityka-prywatnosci"]')]);
+  check((await page.locator('main').innerText()).includes('IndexedDB') && (await page.locator('main').innerText()).includes('a1.awin1.com'), 'Polityka prywatności: zdjęcia (IndexedDB), cookies i banery Awin');
   await context.close();
 
   /* ======================= 5. Linki partnerskie i podstrony ======================= */
@@ -416,13 +427,22 @@ async function fillWizard(page) {
 
   ({ context, page } = await newPage(browser));
   await page.goto(`${LOCAL}kontakt.html`);
+  check(page.url() === `${LOCAL}kontakt`, '/kontakt.html → /kontakt (jak Cloudflare Pages)');
   const kontakt = await page.locator('main').innerText();
   check(kontakt.includes('Reklama i współpraca') && kontakt.includes('+48 579 139 744') && kontakt.includes('@'), 'kontakt.html: telefon i e-mail pod „Reklama i współpraca”');
   check(await page.locator('a[href^="https://wa.me/48579139744"]').count() === 1 && await page.locator('a[href="sms:+48579139744"]').count() === 1, 'kontakt.html: WhatsApp i SMS');
   check(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)), 'kontakt.html: brak poziomego przewijania');
   await page.screenshot({ path: path.join(OUT, 'kontakt-mobile.png'), fullPage: true });
-  await page.goto(`${LOCAL}404.html`);
-  check((await page.locator('h1').innerText()) === 'Nie ma takiej strony', '404.html działa');
+  const nf = await page.goto(`${LOCAL}nie-ma-takiej-strony`);
+  check(nf.status() === 404 && (await page.locator('h1').innerText()) === 'Nie ma takiej strony' && await page.locator('a[href="/#kreator"]').count() > 0, '404: strona z linkiem do kreatora');
+  page.errors.length = 0; // oczekiwany komunikat przeglądarki o odpowiedzi 404 powyżej
+  for (const g of ['poradnik/zgloszenie-szkody', 'poradnik/zdjecia-i-dowody', 'poradnik/odmowa-odszkodowania', 'polityka-prywatnosci']) {
+    const r = await page.goto(LOCAL + g);
+    const words = (await page.locator('article').innerText()).split(/\s+/).length;
+    const ok = r.status() === 200 && await page.locator('h1').count() === 1 && !(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth));
+    check(ok && (g.startsWith('poradnik') ? words >= 600 && words <= 1300 : true), `${g}: 200, jedno h1, bez przewijania w poziomie${g.startsWith('poradnik') ? `, ${words} słów` : ''}`);
+  }
+  await page.screenshot({ path: path.join(OUT, 'poradnik-mobile.png'), fullPage: true });
   check(page.errors.length === 0, 'brak błędów JS (podstrony)', page.errors);
   await context.close();
 

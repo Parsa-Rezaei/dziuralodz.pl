@@ -1,4 +1,15 @@
+# Wszystkie roboty (w tym wyszukiwarki i asystenci AI) mają pełny dostęp.
 User-agent: *
+Allow: /
+
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Applebot
 Allow: /
 
 Sitemap: https://dziuralodz.pl/sitemap.xml

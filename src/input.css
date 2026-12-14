@@ -29,7 +29,10 @@
   .prose-pl p { @apply mb-3 leading-relaxed text-slate-700; }
   .prose-pl ul { @apply mb-3 list-disc space-y-1 pl-5 text-slate-700; }
   .prose-pl ol { @apply mb-3 list-decimal space-y-2 pl-5 text-slate-700; }
-  .prose-pl a { @apply link; }
+  .prose-pl a:not(.btn-primary):not(.btn-ghost) { @apply link; }
+  .prose-pl h2:not(:first-child) { @apply mb-3 mt-10; }
+  .prose-pl li { @apply leading-relaxed; }
+  .prose-pl strong { @apply font-semibold text-slate-900; }
 }
 
 details > summary { list-style: none; }
