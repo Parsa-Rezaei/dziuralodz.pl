@@ -446,6 +446,25 @@ async function fillWizard(page) {
   check(page.errors.length === 0, 'brak błędów JS (podstrony)', page.errors);
   await context.close();
 
+  // Cena: każdy napis z ceną i JSON-LD = cena z config.js; w oknie płatności cena stoi osobno od „A4”.
+  {
+    const cfgSrc = fs.readFileSync(path.join(SITE, 'assets/config.js'), 'utf8');
+    const price = +cfgSrc.match(/price:\s*([0-9.]+)/)[1];
+    const pl = price.toFixed(2).replace('.', ',') + ' zł';
+    ({ context, page } = await newPage(browser));
+    await page.goto(LOCAL);
+    const shown = await page.$$eval('[data-price]', els => els.map(e => e.textContent.replace(/\u00a0/g, ' ').trim()));
+    check(shown.length >= 4 && shown.every(x => x === pl), `ceny [data-price] = config (${pl})`, shown);
+    const ldPrice = await page.$$eval('script[type="application/ld+json"]', ss => ss.map(s => JSON.parse(s.textContent)).flatMap(o => o.offers ? [o.offers.price] : []));
+    check(ldPrice.length === 1 && +ldPrice[0] === price, 'JSON-LD: cena oferty = config', ldPrice);
+    const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+    check(!/49,99|49\.99/.test(html) && !(html.match(/\d+,\d{2}\s?zł/g) || []).some(x => x.replace(/\s/g, '') !== pl.replace(/\s/g, '') && x !== '0,00 zł'), 'strona główna: brak innych cen niż w config');
+    const co = await page.locator('#dlgCheckout').evaluate(d => d.textContent.replace(/\s+/g, ' '));
+    check(!/A4\s?\d/.test(co) && !co.includes('jeszcze uruchomione'), 'okno płatności: „A4” nie sklejone z ceną, brak tekstu „nie są jeszcze uruchomione”');
+    check(await page.locator('#gdzie').count() === 1 && await page.locator('a[href="#gdzie"]').count() === 1, 'link „Gdzie zgłosić?” → istniejące #gdzie');
+    await context.close();
+  }
+
   // Treść statyczna (bez JavaScript): brak niewypełnionych szablonów i pustych linków.
   const PLACEHOLDER = /\[imię|\[adres\]|\[e-mail\]|\[uzupełnij|TWOJA-DOMENA|Wzór (regulaminu|polityki)/;
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? (e.name === 'vendor' ? [] : walk(path.join(d, e.name))) : e.name.endsWith('.html') ? [path.join(d, e.name)] : []);

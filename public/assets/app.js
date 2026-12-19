@@ -65,7 +65,8 @@
     .map(a => ({ id: str(a.id), url: httpsUrl(a.url), img: httpsUrl(a.img), width: a.width, height: a.height, alt: str(a.alt) || 'Reklama' }));
   const PRICE = money(CFG.price);
   // Tryb demonstracyjny (PDF bez opłaty) działa WYŁĄCZNIE lokalnie i tylko bez skonfigurowanej płatności.
-  const IS_LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+  // Tylko lokalny serwer testowy po http – nigdy domena produkcyjna (https) ani dziuralodz.pl.
+  const IS_LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname) && location.protocol === 'http:' && !/dziuralodz\.pl$/i.test(location.hostname);
   const DEMO = !CFG.paymentUrl && IS_LOCAL;
   const SALES_CONFIGURED = !!CFG.paymentUrl && !!CFG.verifyEndpoint;
 
