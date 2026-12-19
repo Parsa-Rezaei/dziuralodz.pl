@@ -12,7 +12,7 @@ window.SITE_CONFIG = Object.freeze({
   price: 9.99,
 
   // Link płatności Stripe (Payment Link, tylko BLIK), np. 'https://buy.stripe.com/abc123'.
-  // W Stripe: After payment → Redirect → https://TWOJA-DOMENA.pl/?platnosc=sukces&session_id={CHECKOUT_SESSION_ID}
+  // W Stripe: After payment → Redirect → https://dziuralodz.pl/?platnosc=sukces&session_id={CHECKOUT_SESSION_ID}
   // Pusty = sprzedaż wyłączona (na komputerze lokalnym działa tryb demonstracyjny z darmowym PDF).
   paymentUrl: 'https://buy.stripe.com/7sY8wR1vtcJ77b4c3t83C05',
 

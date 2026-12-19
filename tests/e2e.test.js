@@ -446,6 +446,17 @@ async function fillWizard(page) {
   check(page.errors.length === 0, 'brak błędów JS (podstrony)', page.errors);
   await context.close();
 
+  // Treść statyczna (bez JavaScript): brak niewypełnionych szablonów i pustych linków.
+  const PLACEHOLDER = /\[imię|\[adres\]|\[e-mail\]|\[uzupełnij|TWOJA-DOMENA|Wzór (regulaminu|polityki)/;
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? (e.name === 'vendor' ? [] : walk(path.join(d, e.name))) : e.name.endsWith('.html') ? [path.join(d, e.name)] : []);
+  for (const f of walk(SITE)) {
+    const h = fs.readFileSync(f, 'utf8'), rel = path.relative(SITE, f);
+    const hrefs = [...h.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(m => m[1]);
+    const ids = new Set([...h.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
+    const badLinks = hrefs.filter(x => x === '' || x === '#' || (x.startsWith('#') && !ids.has(x.slice(1))));
+    check(!PLACEHOLDER.test(h) && !badLinks.length, `${rel}: brak szablonów typu [adres] i brak linków „#” / pustych / do nieistniejącego id`, badLinks);
+  }
+
   await browser.close();
   server.close();
   console.log(`\nWyniki: ${OUT}\n${failures ? `${failures} FAIL` : 'Wszystkie testy OK'}`);
