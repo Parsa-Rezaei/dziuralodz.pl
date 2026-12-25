@@ -281,7 +281,7 @@
     if (y >= PZU.from && y <= PZU.to) return { known: true, text: `${PZU.name}, polisa OC Miasta Łodzi nr ${PZU.policy}` };
     if (y === 2022) return { known: false, text: 'TUW PZUW (szkody z 2022 r.) – numer polisy potwierdź w ZDiT' };
     if (y < 2022) return { known: false, text: 'ubezpieczyciela Miasta dla tego roku potwierdź w ZDiT' };
-    return { known: false, text: 'brak opublikowanych danych o ubezpieczycielu na ten rok – ZDiT przekaże zgłoszenie właściwemu ubezpieczycielowi' };
+    return { known: false, text: 'ZDiT Łódź, z prośbą o przekazanie ubezpieczycielowi OC Miasta właściwemu na dzień zdarzenia' };
   }
   // Koniec 3-letniego terminu (art. 112 KC): ten sam dzień miesiąca, a gdy go nie ma (29 lutego) – ostatni dzień miesiąca.
   function limitationDate(date) {
@@ -788,7 +788,7 @@
           : `Złóż zgłoszenie w ZDiT: e-mailem (skany) na ${ZDIT.email}, przez formularz elektroniczny ${ZDIT.online}, listem poleconym na adres ${ZDIT.name}, ${ZDIT.lines.join(', ')}, albo osobiście (ul. Tuwima 36 lub punkt obsługi UMŁ, ul. Piotrkowska 171/173). ZDiT może poprosić o uzupełnienie danych na własnym druku – przepisz je wtedy z tego pisma.`,
         'Zachowaj potwierdzenie nadania lub złożenia (data jest ważna dla terminu wypłaty).',
         `Ubezpieczyciel ma co do zasady 30 dni od otrzymania zgłoszenia na wypłatę (art. 817 § 1 KC). Przy wysyłce dziś – ok. ${fmtDate(due)}. Jeśli wyjaśnienie okoliczności w tym terminie jest niemożliwe, termin wynosi 14 dni od dnia, w którym wyjaśnienie było możliwe; bezsporna część – w 30 dni (art. 817 § 2 KC).`,
-        isG ? 'Nie zgłaszaj tej szkody z polisy Miasta Łodzi – odpowiada zarządca autostrady lub drogi ekspresowej.' : `Szkodę można też zgłosić bezpośrednio do ${PZU.name}, podając numer polisy OC Miasta Łodzi ${PZU.policy}. Pytania: ZDiT, tel. ${ZDIT.phone}.`,
+        isG ? 'Nie zgłaszaj tej szkody z polisy Miasta Łodzi – odpowiada zarządca autostrady lub drogi ekspresowej.' : !(ins && ins.known) ? `Proszę o przekazanie zgłoszenia ubezpieczycielowi OC Miasta właściwemu na dzień zdarzenia. Pytania: ZDiT, tel. ${ZDIT.phone}.` : `Szkodę można też zgłosić bezpośrednio do ${PZU.name}, podając numer polisy OC Miasta Łodzi ${PZU.policy}. Pytania: ZDiT, tel. ${ZDIT.phone}.`,
         'Jeśli otrzymasz odmowę lub zaniżoną kwotę: złóż reklamację do ubezpieczyciela, a następnie możesz skierować wniosek do Rzecznika Finansowego lub sprawę do sądu. Roszczenie przedawnia się co do zasady po 3 latach (art. 442¹ § 1 KC).'
       ], lineHeight: 1.3 },
       { text: 'Dokument przygotowany przez zgłaszającego w niezależnym kreatorze DziuraŁódź. Kreator nie jest powiązany z UMŁ, ZDiT, GDDKiA ani PZU S.A. i nie stanowi porady prawnej.', style: 'small', margin: [0, 16, 0, 0] }

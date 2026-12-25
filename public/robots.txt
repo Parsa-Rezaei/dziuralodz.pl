@@ -10,6 +10,10 @@ User-agent: PerplexityBot
 User-agent: Claude-SearchBot
 User-agent: Claude-User
 User-agent: Applebot
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
 Allow: /
 
 Sitemap: https://dziuralodz.pl/sitemap.xml

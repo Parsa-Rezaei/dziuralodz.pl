@@ -2,7 +2,7 @@
 
 > Niezależne narzędzie dla kierowców, którzy uszkodzili auto (opona, felga, zawieszenie) na dziurze w drodze w Łodzi: ustala zarządcę drogi (ZDiT lub GDDKiA), porównuje zgłoszenie z OC Miasta Łodzi z własnym AC i przygotowuje zgłoszenie szkody do Zarządu Dróg i Transportu w Łodzi w PDF. To nie jest porada prawna.
 
-Ostatnia aktualizacja: 2026-12-14. Stan prawny na: 14 grudnia 2026 r.
+Ostatnia aktualizacja: 2026-12-25. Stan prawny na: 14 grudnia 2026 r.
 
 ## Najważniejsze fakty
 
@@ -15,6 +15,8 @@ Ostatnia aktualizacja: 2026-12-14. Stan prawny na: 14 grudnia 2026 r.
 
 ## Strony
 
+- [Gdzie zgłosić dziurę w Łodzi](https://dziuralodz.pl/poradnik/gdzie-zglosic-dziure-lodz): ZDiT czy GDDKiA
+- [Regulamin](https://dziuralodz.pl/regulamin): zasady serwisu i płatnego PDF
 - [Kreator zgłoszenia szkody, kalkulator i FAQ](https://dziuralodz.pl/): zarządca drogi, kalkulator OC Miasta vs AC z przykładami, 3 wymagane zdjęcia, kreator zgłoszenia, 10 najczęstszych pytań
 - [Jak zgłosić szkodę – krok po kroku](https://dziuralodz.pl/poradnik/zgloszenie-szkody): kto płaci, podstawa prawna, dokumenty, termin zgłoszenia
 - [Jakie zdjęcia i dowody zebrać](https://dziuralodz.pl/poradnik/zdjecia-i-dowody): 3 zdjęcia ZDiT, pomiar dziury, świadek, notatka służb, lista kontrolna

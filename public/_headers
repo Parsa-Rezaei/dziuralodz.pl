@@ -8,5 +8,8 @@
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
 
+/llms.txt
+  X-Robots-Tag: noindex
+
 /assets/config.js
   Cache-Control: no-cache

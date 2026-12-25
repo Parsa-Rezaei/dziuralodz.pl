@@ -141,7 +141,7 @@ async function fillWizard(page) {
   let { context, page } = await newPage(browser);
   await page.goto(LOCAL);
   check((await page.title()).includes('Odszkodowanie za dziurę w drodze Łódź'), 'tytuł strony');
-  check(await page.locator('h1').innerText() === 'Odszkodowanie za dziurę w drodze w Łodzi', 'nagłówek H1');
+  check(await page.locator('h1').innerText() === 'Odszkodowanie za dziurę w drodze w Łodzi – zgłoszenie szkody do ZDiT', 'nagłówek H1');
   const ld = await page.$$eval('script[type="application/ld+json"]', s => s.map(x => JSON.parse(x.textContent)['@type']));
   check(['WebSite', 'Organization', 'WebApplication', 'WebPage', 'FAQPage'].every(t => ld.includes(t)), 'JSON-LD poprawny (WebSite, Organization, WebApplication, WebPage, FAQPage)');
   check(await page.locator('#partners').isHidden(), 'brak ramki partnera bez opłaconych reklam');
