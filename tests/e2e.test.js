@@ -63,6 +63,7 @@ async function newPage(browser, opts = {}) {
     document.addEventListener('securitypolicyviolation', e => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
   });
   await context.route('https://a1.awin1.com/**', r => r.fulfill({ status: 200, contentType: 'image/png', body: BANNER_PNG }));
+  await context.route('https://aiweblifting.com/**', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: '' })); // czat AI – w testach pusty skrypt
   const page = await context.newPage();
   page.errors = [];
   page.on('pageerror', e => page.errors.push(String(e)));
