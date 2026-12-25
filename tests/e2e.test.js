@@ -430,8 +430,8 @@ async function fillWizard(page) {
   await page.goto(`${LOCAL}kontakt.html`);
   check(page.url() === `${LOCAL}kontakt`, '/kontakt.html → /kontakt (jak Cloudflare Pages)');
   const kontakt = await page.locator('main').innerText();
-  check(kontakt.includes('Reklama i współpraca') && kontakt.includes('+48 579 139 744') && kontakt.includes('@'), 'kontakt.html: telefon i e-mail pod „Reklama i współpraca”');
-  check(await page.locator('a[href^="https://wa.me/48579139744"]').count() === 1 && await page.locator('a[href="sms:+48579139744"]').count() === 1, 'kontakt.html: WhatsApp i SMS');
+  check(kontakt.includes('Reklama i współpraca') && kontakt.includes('@') && !kontakt.includes('579'), 'kontakt.html: e-mail, bez telefonu');
+  check(await page.locator('a[href^="https://wa.me"], a[href^="sms:"], a[href^="tel:"]').count() === 0, 'kontakt.html: brak przycisków telefonu');
   check(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)), 'kontakt.html: brak poziomego przewijania');
   await page.screenshot({ path: path.join(OUT, 'kontakt-mobile.png'), fullPage: true });
   const nf = await page.goto(`${LOCAL}nie-ma-takiej-strony`);
